@@ -24,7 +24,7 @@
       <section id="dashboardView" class="dashboard hidden">
         <header class="topbar">
           <div><p class="eyebrow">VOICE SATHI</p><h2>Family wellbeing brief</h2></div>
-          <button id="logoutButton" class="ghost">Log out</button>
+          <nav class="top-actions" aria-label="Demo sections"><button id="openCallTab" class="secondary">Call Sathi</button><button id="logoutButton" class="ghost">Log out</button></nav>
         </header>
         <div class="welcome card">
           <div><span class="status-dot"></span><span id="checkinLabel">Latest check-in · Waiting for first call</span></div>
@@ -72,6 +72,29 @@
           </div>
         </section>
         <footer><span>Voice Sathi · Voice that cares, community that protects.</span><span class="muted">Demo data — anonymized for review</span></footer>
+      </section>
+
+      <section id="callView" class="call-page hidden">
+        <header class="topbar">
+          <div><p class="eyebrow">PARIVAR SATHI · LIVE DEMO</p><h2>Talk to Sathi</h2></div>
+          <nav class="top-actions" aria-label="Demo sections"><button id="backToDashboard" class="secondary">Family dashboard</button><button id="callLogoutButton" class="ghost">Log out</button></nav>
+        </header>
+        <section class="call-hero card">
+          <div class="call-copy"><span class="status-dot"></span><span id="callStatusLabel">Ready for a web call</span><h1>Give your parent a caring voice companion.</h1><p class="muted">Start a live browser conversation with Parivar Sathi. Pick the parent profile and preferred language, then allow microphone access when prompted.</p></div>
+          <div class="call-orb" aria-hidden="true"><span>VS</span><small>Voice Sathi</small></div>
+        </section>
+        <section class="call-layout">
+          <article class="card call-controls">
+            <p class="eyebrow">CALL SETUP</p><h2>Who is calling?</h2>
+            <label>Parent’s name<input id="callParentName" type="text" value="Leshmi" placeholder="e.g. Leshmi" /></label>
+            <label>Relationship<select id="callParentRelation" aria-label="Call parent relationship"><option value="mother">Mother</option><option value="father">Father</option><option value="other">Other</option></select></label>
+            <label>Preferred language<select id="callLanguage" aria-label="Call language"><option value="en">English</option><option value="kn">Kannada</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="ml">Malayalam</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="od">Odia</option><option value="as">Assamese</option><option value="ur">Urdu</option></select></label>
+            <div class="call-preview"><span class="small-status">Greeting preview</span><strong id="callGreeting">Hi Leshmi amma, I am Sathi.</strong></div>
+            <div class="call-buttons"><button id="startCallButton">Start web call</button><button id="endCallButton" class="ghost" disabled>End call</button></div>
+            <p id="callHelp" class="small-status">Your microphone stays in this browser. The call is connected to the Voice Sathi agent.</p>
+          </article>
+          <article class="card call-info"><div class="info-icon">💛</div><h3>What this demo shows</h3><ul><li>Sathi greets the parent by name and relationship.</li><li>The caller can start in English or a supported Indian language.</li><li>The completed conversation updates the family wellbeing brief automatically.</li></ul><div class="call-safety"><strong>For the review</strong><span>If the caller mentions a fall, urgent distress, or an OTP request, Sathi keeps the conversation safety-focused and prepares the family alert.</span></div></article>
+        </section>
       </section>
     </main>
     <script src="app.js"></script>

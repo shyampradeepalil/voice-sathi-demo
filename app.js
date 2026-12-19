@@ -1,5 +1,6 @@
 const loginView = document.querySelector('#loginView');
 const dashboardView = document.querySelector('#dashboardView');
+const callView = document.querySelector('#callView');
 const loginForm = document.querySelector('#loginForm');
 const logoutButton = document.querySelector('#logoutButton');
 const familyReply = document.querySelector('#familyReply');
@@ -9,6 +10,56 @@ const API_URL = window.VOICE_SATHI_API_URL || '/.netlify/functions/bolna-webhook
 const parentName = document.querySelector('#parentName');
 const parentRelation = document.querySelector('#parentRelation');
 const greetingPreview = document.querySelector('#greetingPreview');
+const callParentName = document.querySelector('#callParentName');
+const callParentRelation = document.querySelector('#callParentRelation');
+const callLanguage = document.querySelector('#callLanguage');
+const callGreeting = document.querySelector('#callGreeting');
+const callStatusLabel = document.querySelector('#callStatusLabel');
+const callHelp = document.querySelector('#callHelp');
+const startCallButton = document.querySelector('#startCallButton');
+const endCallButton = document.querySelector('#endCallButton');
+let bolnaCall = null;
+
+const languageLabels = { en: 'English', kn: 'Kannada', hi: 'Hindi', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', mr: 'Marathi', bn: 'Bengali', gu: 'Gujarati', pa: 'Punjabi', od: 'Odia', as: 'Assamese', ur: 'Urdu' };
+
+function callGreetingText() {
+  const name = callParentName.value.trim() || 'there';
+  const term = callParentRelation.value === 'mother' ? 'amma' : callParentRelation.value === 'father' ? 'appa' : '';
+  return `Hi ${name}${term ? ` ${term}` : ''}, I am Sathi.`;
+}
+
+function refreshCallGreeting() {
+  callGreeting.textContent = callGreetingText();
+}
+
+async function loadBolnaSdk() {
+  if (window.BolnaWebCall) return window.BolnaWebCall;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-web-call.min.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('The Bolna web-call SDK could not be loaded.'));
+    document.head.appendChild(script);
+  });
+  return window.BolnaWebCall;
+}
+
+function showCallView() {
+  dashboardView.classList.add('hidden');
+  callView.classList.remove('hidden');
+  const saved = JSON.parse(localStorage.getItem('voiceSathiProfile') || '{}');
+  if (saved.name) callParentName.value = saved.name;
+  if (saved.relation) callParentRelation.value = saved.relation;
+  const savedLanguage = localStorage.getItem('voiceSathiLanguage');
+  if (savedLanguage && Object.keys(languageLabels).includes(savedLanguage)) callLanguage.value = savedLanguage;
+  refreshCallGreeting();
+}
+
+function showDashboardView() {
+  callView.classList.add('hidden');
+  dashboardView.classList.remove('hidden');
+  refreshWellbeing();
+}
 
 function greetingText() {
   const name = parentName.value.trim() || 'there';
@@ -34,6 +85,58 @@ document.querySelector('#saveProfile').addEventListener('click', (event) => {
   event.currentTarget.textContent = 'Profile saved';
   setTimeout(() => { event.currentTarget.textContent = 'Save parent profile'; }, 1200);
 });
+
+callParentName.addEventListener('input', refreshCallGreeting);
+callParentRelation.addEventListener('change', refreshCallGreeting);
+callLanguage.addEventListener('change', () => {
+  localStorage.setItem('voiceSathiLanguage', callLanguage.value);
+  callHelp.textContent = `Sathi will start in ${languageLabels[callLanguage.value]}. It can switch when the caller speaks another supported language.`;
+});
+
+document.querySelector('#openCallTab').addEventListener('click', showCallView);
+document.querySelector('#backToDashboard').addEventListener('click', showDashboardView);
+document.querySelector('#callLogoutButton').addEventListener('click', () => {
+  sessionStorage.removeItem('voiceSathiDemo');
+  callView.classList.add('hidden');
+  loginView.classList.remove('hidden');
+});
+
+startCallButton.addEventListener('click', async () => {
+  startCallButton.disabled = true;
+  callStatusLabel.textContent = 'Connecting to Sathi…';
+  callHelp.textContent = 'Please allow microphone access when your browser asks.';
+  try {
+    const BolnaWebCall = await loadBolnaSdk();
+    bolnaCall = new BolnaWebCall({ sessionUrl: '/.netlify/functions/bolna-session' });
+    bolnaCall.on('call-start', () => {
+      callStatusLabel.textContent = 'Live call with Sathi';
+      endCallButton.disabled = false;
+      callHelp.textContent = `Sathi is listening in ${languageLabels[callLanguage.value]}. You can speak naturally.`;
+    });
+    bolnaCall.on('call-end', ({ reason } = {}) => {
+      callStatusLabel.textContent = 'Call ended';
+      endCallButton.disabled = true;
+      startCallButton.disabled = false;
+      callHelp.textContent = reason ? `Call ended: ${reason}. The family brief will refresh when Bolna sends the result.` : 'Call ended. The family brief will refresh when Bolna sends the result.';
+      bolnaCall = null;
+    });
+    bolnaCall.on('error', (error) => {
+      bolnaCall = null;
+      startCallButton.disabled = false;
+      endCallButton.disabled = true;
+      callStatusLabel.textContent = 'Web call could not connect';
+      callHelp.textContent = error?.message || 'Bolna could not connect this call.';
+    });
+    await bolnaCall.start({ userData: { name: callParentName.value.trim() || 'there', relation: callParentRelation.value, agent_language: callLanguage.value } });
+  } catch (error) {
+    bolnaCall = null;
+    startCallButton.disabled = false;
+    callStatusLabel.textContent = 'Web call is not configured';
+    callHelp.textContent = error.message.includes('BOLNA_API_KEY') ? 'Add BOLNA_API_KEY to Netlify environment variables to enable live calls from this tab.' : error.message;
+  }
+});
+
+endCallButton.addEventListener('click', () => bolnaCall?.stop());
 
 function showDashboard() {
   loginView.classList.add('hidden');
@@ -137,6 +240,8 @@ const languageSelect = document.querySelector('#languageSelect');
 const languageStatus = document.querySelector('#languageStatus');
 languageSelect.addEventListener('change', () => {
   languageStatus.textContent = `Ready for ${languageSelect.value}`;
+  const code = Object.entries(languageLabels).find(([, label]) => label === languageSelect.value)?.[0] || 'en';
+  localStorage.setItem('voiceSathiLanguage', code);
 });
 
 if (sessionStorage.getItem('voiceSathiDemo') === 'true') showDashboard();
