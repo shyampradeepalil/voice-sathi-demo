@@ -11,4 +11,6 @@ Demo login:
 
 ## Deploy
 
-This folder can be deployed directly to Netlify as a static site. No build command is required; publish directory is the folder containing `index.html`.
+The site reads the latest record from `/.netlify/functions/bolna-webhook` on login and every 15 seconds. Configure the Bolna agent webhook URL to the deployed site’s `/.netlify/functions/bolna-webhook` endpoint. The function accepts Bolna POST events and serves the latest normalized wellbeing record to the dashboard.
+
+For local webhook testing, run `node outputs/voice-sathi-webhook.js`; it accepts Bolna-style POST events at `/bolna/webhook` and exposes the latest record at `/api/latest`.
