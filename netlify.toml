@@ -1,0 +1,3 @@
+[build]
+  publish = "outputs/voice-sathi-site"
+  functions = "netlify/functions"
