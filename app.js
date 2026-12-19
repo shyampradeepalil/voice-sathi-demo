@@ -132,7 +132,7 @@ startCallButton.addEventListener('click', async () => {
     bolnaCall = null;
     startCallButton.disabled = false;
     callStatusLabel.textContent = 'Web call is not configured';
-    callHelp.textContent = error.message.includes('BOLNA_API_KEY') ? 'Add BOLNA_API_KEY to Netlify environment variables to enable live calls from this tab.' : error.message;
+    callHelp.textContent = /BOLNA_API_KEY|Session mint failed: HTTP 503/i.test(error.message) ? 'Add BOLNA_API_KEY to Netlify environment variables to enable live calls from this tab.' : error.message;
   }
 });
 
