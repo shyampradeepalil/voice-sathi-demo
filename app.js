@@ -63,4 +63,10 @@ document.querySelector('.request-button').addEventListener('click', (event) => {
   document.querySelector('.request-status').textContent = 'Volunteer matching pending';
 });
 
+const languageSelect = document.querySelector('#languageSelect');
+const languageStatus = document.querySelector('#languageStatus');
+languageSelect.addEventListener('change', () => {
+  languageStatus.textContent = `Ready for ${languageSelect.value}`;
+});
+
 if (sessionStorage.getItem('voiceSathiDemo') === 'true') showDashboard();
