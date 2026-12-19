@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Sathi — Family wellbeing brief</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section id="loginView" class="login-card card">
+        <div class="brand-mark">VS</div>
+        <p class="eyebrow">VOICE SATHI</p>
+        <h1>A calmer way to stay close.</h1>
+        <p class="muted">A private family brief generated from an elderly wellbeing conversation.</p>
+        <form id="loginForm">
+          <label>Email<input id="email" type="email" value="demo@voicesathi.app" required /></label>
+          <label>Password<input id="password" type="password" value="sathi-demo" required /></label>
+          <button type="submit">Open demo dashboard</button>
+        </form>
+        <p class="demo-note">Demo access: <strong>demo@voicesathi.app</strong> / <strong>sathi-demo</strong></p>
+      </section>
+
+      <section id="dashboardView" class="dashboard hidden">
+        <header class="topbar">
+          <div><p class="eyebrow">VOICE SATHI</p><h2>Family wellbeing brief</h2></div>
+          <button id="logoutButton" class="ghost">Log out</button>
+        </header>
+        <div class="welcome card">
+          <div><span class="status-dot"></span><span>Latest check-in · Today</span></div>
+          <h1>Lakshmi amma is feeling lonely, but stable.</h1>
+          <p class="muted">Sathi listened in the caller’s preferred language and captured the themes that may help the family stay connected.</p>
+        </div>
+        <section class="metrics">
+          <article class="metric card"><span class="label">Mood</span><strong>Lonely</strong><span class="tag amber">Needs attention</span></article>
+          <article class="metric card"><span class="label">Emotional intensity</span><strong>3 / 5</strong><span class="tag blue">Moderate</span></article>
+          <article class="metric card"><span class="label">Safety</span><strong>Stable</strong><span class="tag green">No emergency detected</span></article>
+        </section>
+        <section class="grid">
+          <article class="card panel"><h3>What Sathi heard</h3><ul><li>She has been feeling lonely because her daughter lives far away.</li><li>Sleep has been slightly disturbed.</li><li>She would enjoy a regular conversation and a short outing.</li></ul></article>
+          <article class="card panel"><h3>Suggested family follow-up</h3><p>Call during the agreed time window and reassure her that she is supported. Ask whether she would like help arranging a visit or a local volunteer.</p><button class="secondary">Mark follow-up planned</button></article>
+        </section>
+        <footer><span>Voice Sathi · Voice that cares, community that protects.</span><span class="muted">Demo data — anonymized for review</span></footer>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
